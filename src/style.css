@@ -18,3 +18,10 @@
     font-weight: bold;
     cursor: pointer;
 }
+
+.square--winning {
+    background-color: #bbf7d0;
+    color: #14532d;
+    border: 2px solid #15803d;
+    opacity: 1;
+}
