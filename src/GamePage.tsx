@@ -37,10 +37,12 @@ export function GamePage() {
     }
 
     return (
-        <main>
+        <main className="panel">
             <h1>Tic Tac Toe</h1>
 
-            <p>{status}</p>
+            <p className="game-status" role="status">
+                {status}
+            </p>
 
             <div className="board">
                 {squares.map((value, index) => {
@@ -58,7 +60,7 @@ export function GamePage() {
                 })}
             </div>
 
-            <button type="button" onClick={handleRestart}>
+            <button type="button" className="button button--danger" onClick={handleRestart}>
                 Restart Game
             </button>
         </main>
@@ -75,7 +77,12 @@ type SquareProps = {
 };
 
 function Square({ value, onClick, disabled, isWinning }: SquareProps) {
-    const className = isWinning ? "square square--winning" : "square";
+    const className = [
+        "square",
+        value === "X" ? "square--x" : "",
+        value === "O" ? "square--o" : "",
+        isWinning ? "square--winning" : "",
+    ].filter(Boolean).join(" ");
 
     return (
         <button type="button" className={className}

@@ -13,12 +13,13 @@ function WelcomePage() {
     const navigate = useNavigate();
 
     return (
-        <main>
+        <main className="panel">
             <h1>Welcome to Tic Tac Toe!</h1>
             <p>Ready to play?</p>
 
             <button
                 type="button"
+                className="button"
                 onClick={() => navigate("/game")}
             >
                 New Game
