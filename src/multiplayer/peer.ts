@@ -160,7 +160,7 @@ async function acquireOffer(
         }
 
         await new Promise<void>(resolve => {
-            window.setTimeout(resolve, 1_000);
+            window.setTimeout(resolve, 5_000);
         });
     }
 
@@ -279,7 +279,7 @@ export function loadHostSession(): HostSession | null {
 }
 
 export function clearHostSession(): void {
-    sessionStorage.removeItem(hostSessionKey);
+    localStorage.removeItem(hostSessionKey);
 }
 
 // Guest storage 
@@ -288,12 +288,12 @@ export function saveGuestToken(
     sessionId: string,
     guestToken: string,
 ): void {
-    sessionStorage.setItem(
+    localStorage.setItem(
         `reactoe.guestToken.${sessionId}`,
         guestToken,
     );
 }
 
 export function loadGuestToken(sessionId: string): string | null {
-    return sessionStorage.getItem(`reactoe.guestToken.${sessionId}`);
+    return localStorage.getItem(`reactoe.guestToken.${sessionId}`);
 }
