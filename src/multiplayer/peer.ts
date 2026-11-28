@@ -81,7 +81,7 @@ export async function waitForGuest(
             }
 
             await new Promise<void>(resolve => {
-                window.setTimeout(resolve, 1_000);
+                window.setTimeout(resolve, 5_000);
             });
         }
 
