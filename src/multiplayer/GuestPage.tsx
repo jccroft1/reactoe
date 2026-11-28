@@ -6,12 +6,11 @@ import { Board } from "../game/Board";
 import { type GameState } from "../game/game";
 import { parseHostMessage, type GuestMessage } from "./gameMessages";
 
-export function JoinPage() {
+export function GuestPage() {
     const { sessionId } = useParams();
 
-    const [status, setStatus] = useState("Connecting to host…");
+    const [error, setError] = useState(false);
     const [game, setGame] = useState<GameState | null>(null);
-    const [error, setError] = useState("");
     const [attempt, setAttempt] = useState(0);
 
     const [openChannel, setOpenChannel] = useState<RTCDataChannel | null>(null);
@@ -30,35 +29,32 @@ export function JoinPage() {
             return;
         }
 
-        setStatus("Connecting to host…");
-        setError("");
+        setError(false);
         setGame(null);
         setOpenChannel(null);
 
         const controller = new AbortController();
 
-        let disposed = false;
         let peer: RTCPeerConnection | null = null;
 
         createGuest(sessionId, channel => {
             function handleOpen() {
-                if (disposed) {
+                if (controller.signal.aborted) {
                     return;
                 }
 
                 channel.addEventListener("close", () => {
-                    if (!disposed) {
+                    if (!controller.signal.aborted) {
                         setOpenChannel(null);
                         setAttempt(previous => previous + 1);
                     }
                 }, { once: true });
 
-                setStatus("Connected!");
                 setOpenChannel(channel);
             }
 
             channel.addEventListener("message", event => {
-                if (disposed) {
+                if (controller.signal.aborted) {
                     return;
                 }
 
@@ -75,25 +71,20 @@ export function JoinPage() {
             }
         }, controller.signal)
             .then(connection => {
-                if (disposed) {
+                if (controller.signal.aborted) {
                     connection.peer.close();
                     return;
                 }
 
                 peer = connection.peer;
             })
-            .catch(error => {
-                if (!disposed) {
-                    setError(
-                        error instanceof Error
-                            ? error.message
-                            : "Could not join game",
-                    );
+            .catch(() => {
+                if (!controller.signal.aborted) {
+                    setError(true);
                 }
             });
 
         return () => {
-            disposed = true;
             controller.abort();
             peer?.close();
         };
@@ -104,19 +95,15 @@ export function JoinPage() {
             <h1>Join a game</h1>
 
             {error ? (
-                <p role="alert">{error}</p>
+                <p role="alert">Something went wrong :(</p>
+            ) : game !== null && openChannel?.readyState === "open" ? (
+                <Board
+                    game={game}
+                    onMove={handleSquareClick}
+                    canMove={game.currentPlayer === "O"}
+                />
             ) : (
-                <>
-                    <p role="status">{status}</p>
-
-                    {game !== null && openChannel?.readyState === "open" && (
-                        <Board
-                            game={game}
-                            onMove={handleSquareClick}
-                            canMove={game.currentPlayer === "O"}
-                        />
-                    )}
-                </>
+                <div className="spinner" role="status" aria-label="Loading" />
             )}
 
             <Link className="button" to="/">

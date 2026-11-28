@@ -9,23 +9,16 @@ import { createGame, makeMove } from "../game/game";
 
 import { loadHostGame, saveHostGame } from "./hostGameStorage";
 
-type HostConnection = Awaited<ReturnType<typeof createHost>>;
-
 export function HostPage() {
-    const [host, setHost] = useState<HostConnection | null>(null);
-    const [status, setStatus] = useState("Waiting for the other player…");
-    const [error, setError] = useState("");
+    const [sessionId, setSessionId] = useState<string | null>(null);
+    const [error, setError] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const [openChannel, setOpenChannel] = useState<RTCDataChannel | null>(null);
 
     const [game, setGame] = useState(createGame);
 
-    function handleRestart() {
-        setGame(createGame());
-    }
-
     function handleSquareClick(index: number) {
-        if (host?.channel.readyState !== "open") {
+        if (openChannel?.readyState !== "open") {
             return;
         }
 
@@ -42,8 +35,9 @@ export function HostPage() {
         let disposed = false;
         let peer: RTCPeerConnection | null = null;
 
-        setError("");
-        setStatus("Preparing connection…");
+        setError(false);
+        setSessionId(null);
+        setOpenChannel(null);
 
         createHost()
             .then(async connection => {
@@ -54,8 +48,7 @@ export function HostPage() {
 
                 peer = connection.peer;
                 setGame(loadHostGame(connection.sessionId) ?? createGame());
-                setHost(connection);
-                setStatus("Waiting for the other player…");
+                setSessionId(connection.sessionId);
 
                 connection.channel.addEventListener("open", () => {
                     if (disposed) {
@@ -69,7 +62,6 @@ export function HostPage() {
                         }
                     }, { once: true });
 
-                    setStatus("Connected!");
                     setOpenChannel(connection.channel);
                 }, { once: true });
 
@@ -94,13 +86,9 @@ export function HostPage() {
 
                 await waitForGuest(connection);
             })
-            .catch(error => {
+            .catch(() => {
                 if (!disposed) {
-                    setError(
-                        error instanceof Error
-                            ? error.message
-                            : "Could not create invitation",
-                    );
+                    setError(true);
                 }
             });
 
@@ -110,10 +98,8 @@ export function HostPage() {
         };
     }, [attempt]);
 
-    const sessionId = host?.sessionId;
-
     useEffect(() => {
-        if (sessionId === undefined) {
+        if (sessionId === null) {
             return;
         }
 
@@ -127,28 +113,35 @@ export function HostPage() {
 
         const message: HostMessage = { type: "state", game };
         openChannel.send(JSON.stringify(message));
-    }, [openChannel, game])
-
+    }, [openChannel, game]);
 
     const isConnected = openChannel?.readyState === "open";
-    const inviteURL = host
-        ? new URL(`/join/${host.sessionId}`, window.location.origin).toString()
+    const inviteURL = sessionId
+        ? new URL(`/join/${sessionId}`, window.location.origin).toString()
         : "";
-
 
     return (
         <main className="panel">
             <h1>Host a game</h1>
 
             {error ? (
-                <p role="alert">{error}</p>
+                <p role="alert">Something went wrong :(</p>
+            ) : isConnected ? (
+                <>
+                    <Board
+                        game={game}
+                        onMove={handleSquareClick}
+                        canMove={game.currentPlayer === "X"}
+                    />
+
+                    <button type="button" className="button button--danger" onClick={() => setGame(createGame())}>
+                        Restart Game
+                    </button>
+                </>
             ) : (
                 <>
-                    <p role="status">
-                        {host ? status : "Creating invitation…"}
-                    </p>
-
-                    {host && !isConnected && (
+                    <div className="spinner" role="status" aria-label="Loading" />
+                    {sessionId && (
                         <label>
                             Invitation link
                             <input
@@ -158,20 +151,6 @@ export function HostPage() {
                                 onFocus={event => event.currentTarget.select()}
                             />
                         </label>
-                    )}
-
-                    {isConnected && (
-                        <>
-                            <Board
-                                game={game}
-                                onMove={handleSquareClick}
-                                canMove={game.currentPlayer === "X"}
-                            />
-
-                            <button type="button" className="button button--danger" onClick={handleRestart}>
-                                Restart Game
-                            </button>
-                        </>
                     )}
                 </>
             )}

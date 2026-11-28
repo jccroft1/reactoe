@@ -1,7 +1,7 @@
 // Pages
 import { GamePage } from "./game/GamePage";
 import { HostPage } from "./multiplayer/HostPage";
-import { JoinPage } from "./multiplayer/JoinPage";
+import { GuestPage } from "./multiplayer/GuestPage";
 
 // React
 import { createRoot } from "react-dom/client";
@@ -49,7 +49,7 @@ function App() {
             <Route path="/" element={<WelcomePage />} />
             <Route path="/game" element={<GamePage />} />
             <Route path="/host" element={<HostPage />} />
-            <Route path="/join/:sessionId" element={<JoinPage />} />
+            <Route path="/join/:sessionId" element={<GuestPage />} />
         </Routes>
     );
 }
