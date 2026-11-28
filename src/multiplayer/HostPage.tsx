@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 
 import { createHost, waitForGuest } from "./peer";
 import { parseGuestMessage, type HostMessage } from "./gameMessages";
@@ -8,6 +9,7 @@ import { Board } from "../game/Board";
 import { createGame, makeMove } from "../game/game";
 
 import { loadHostGame, saveHostGame } from "./hostGameStorage";
+import { CopyButton } from "./CopyButton";
 
 export function HostPage() {
     const [sessionId, setSessionId] = useState<string | null>(null);
@@ -140,17 +142,22 @@ export function HostPage() {
                 </>
             ) : (
                 <>
-                    <div className="spinner" role="status" aria-label="Loading" />
-                    {sessionId && (
-                        <label>
-                            Invitation link
-                            <input
-                                type="text"
-                                value={inviteURL}
-                                readOnly
-                                onFocus={event => event.currentTarget.select()}
-                            />
-                        </label>
+                    {sessionId ? (
+                        <>
+                            <div className="invitation-link">
+                                <input
+                                    aria-label="Invitation link"
+                                    type="text"
+                                    value={inviteURL}
+                                    readOnly
+                                    onFocus={event => event.currentTarget.select()}
+                                />
+                                <CopyButton text={inviteURL} />
+                            </div>
+                            <QRCodeSVG value={inviteURL} size={160} marginSize={4} title="Scan to join the game" />
+                        </>
+                    ) : (
+                        <p>Creating invitation…</p>
                     )}
                 </>
             )}

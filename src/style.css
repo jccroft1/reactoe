@@ -77,6 +77,27 @@ button {
     margin: 0;
 }
 
+.invitation-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    width: 100%;
+    font-weight: 600;
+}
+
+.invitation-link [role="status"] {
+    grid-column: 1 / -1;
+}
+
+.invitation-link input {
+    width: 100%;
+    padding: 10px;
+    font: inherit;
+    color: inherit;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+}
+
 .spinner {
     width: 28px;
     height: 28px;
