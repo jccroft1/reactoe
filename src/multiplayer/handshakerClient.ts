@@ -1,4 +1,6 @@
 const baseURL = import.meta.env.VITE_HANDSHAKE_URL;
+const appKey = import.meta.env.VITE_HANDSHAKE_APP_KEY;
+const appHeaders: Record<string, string> = appKey ? { "x-app-key": appKey } : {};
 
 type CreateSessionResponse = {
     sessionId: string;
@@ -17,6 +19,7 @@ export async function createSession(
     const response = await fetch(`${baseURL}/sessions`, {
         method: "POST",
         headers: {
+            ...appHeaders,
             "Content-Type": "application/json",
         },
         body: JSON.stringify({ offer }),
@@ -43,6 +46,7 @@ export async function setOffer(
         {
             method: "POST",
             headers: {
+                ...appHeaders,
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${hostToken}`,
             },
@@ -79,9 +83,10 @@ export async function joinSession(
         `${baseURL}/join/${encodeURIComponent(sessionId)}`,
         {
             method: "POST",
-            headers: guestToken
-                ? { Authorization: `Bearer ${guestToken}` }
-                : {},
+            headers: {
+                ...appHeaders,
+                ...(guestToken ? { Authorization: `Bearer ${guestToken}` } : {}),
+            },
         },
     );
 
@@ -110,6 +115,7 @@ export async function submitAnswer(
         {
             method: "PUT",
             headers: {
+                ...appHeaders,
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${guestToken}`,
             },
@@ -139,6 +145,7 @@ export async function getAnswer(
         `${baseURL}/sessions/${encodeURIComponent(sessionId)}/answer`,
         {
             headers: {
+                ...appHeaders,
                 Authorization: `Bearer ${hostToken}`,
             },
             cache: "no-store",
