@@ -9,9 +9,10 @@ dist/
 # Logs
 *.log
 
-# Local environment variables (keep example files trackable)
+# Local environment variables (keep development defaults and examples trackable)
 .env
 .env.*
+!.env.development
 !.env.example
 !.env.*.example
 *.local
@@ -22,3 +23,5 @@ dist/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+AGENTS.md

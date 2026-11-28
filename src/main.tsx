@@ -1,4 +1,9 @@
-import { GamePage } from "./GamePage";
+// Pages
+import { GamePage } from "./game/GamePage";
+import { HostPage } from "./multiplayer/HostPage";
+import { JoinPage } from "./multiplayer/JoinPage";
+
+// React
 import { createRoot } from "react-dom/client";
 import {
     BrowserRouter,
@@ -7,6 +12,7 @@ import {
     useNavigate
 } from "react-router-dom";
 
+// Styling 
 import "./style.css";
 
 function WelcomePage() {
@@ -24,6 +30,14 @@ function WelcomePage() {
             >
                 New Game
             </button>
+
+            <button
+                type="button"
+                className="button"
+                onClick={() => navigate("/host")}
+            >
+                Host local game
+            </button>
         </main>
     );
 }
@@ -34,6 +48,8 @@ function App() {
         <Routes>
             <Route path="/" element={<WelcomePage />} />
             <Route path="/game" element={<GamePage />} />
+            <Route path="/host" element={<HostPage />} />
+            <Route path="/join/:sessionId" element={<JoinPage />} />
         </Routes>
     );
 }
