@@ -8,7 +8,7 @@ import {
 
 // Host
 
-export async function createHost() {
+export async function createHost(session: HostSession | null = null) {
     const peer = createPeerConnection();
 
     try {
@@ -17,7 +17,6 @@ export async function createHost() {
         const offer = await peer.createOffer();
         const description = await gatherLocalDescription(peer, offer);
 
-        let session = loadHostSession();
         let expiresAt: string;
 
         if (session !== null) {
@@ -279,7 +278,7 @@ export function loadHostSession(): HostSession | null {
 }
 
 export function clearHostSession(): void {
-    localStorage.removeItem(hostSessionKey);
+    sessionStorage.removeItem(hostSessionKey);
 }
 
 // Guest storage 

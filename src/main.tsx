@@ -2,6 +2,7 @@
 import { GamePage } from "./game/GamePage";
 import { HostPage } from "./multiplayer/HostPage";
 import { GuestPage } from "./multiplayer/GuestPage";
+import { loadHostSession } from "./multiplayer/peer";
 
 // React
 import { createRoot } from "react-dom/client";
@@ -38,6 +39,16 @@ function WelcomePage() {
             >
                 Host local game
             </button>
+
+            {loadHostSession() !== null && (
+                <button
+                    type="button"
+                    className="button"
+                    onClick={() => navigate("/host/resume")}
+                >
+                    Resume hosted game
+                </button>
+            )}
         </main>
     );
 }
@@ -48,7 +59,8 @@ function App() {
         <Routes>
             <Route path="/" element={<WelcomePage />} />
             <Route path="/game" element={<GamePage />} />
-            <Route path="/host" element={<HostPage />} />
+            <Route path="/host" element={<HostPage key="new" />} />
+            <Route path="/host/resume" element={<HostPage key="resume" resume />} />
             <Route path="/join/:sessionId" element={<GuestPage />} />
         </Routes>
     );

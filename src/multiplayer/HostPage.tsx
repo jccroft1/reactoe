@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 
-import { createHost, waitForGuest } from "./peer";
+import { createHost, loadHostSession, waitForGuest, type HostSession } from "./peer";
 import { parseGuestMessage, type HostMessage } from "./gameMessages";
 
 import { Board } from "../game/Board";
@@ -11,7 +11,9 @@ import { createGame, makeMove } from "../game/game";
 import { loadHostGame, saveHostGame } from "./hostGameStorage";
 import { CopyButton } from "./CopyButton";
 
-export function HostPage() {
+export function HostPage({ resume = false }: { resume?: boolean }) {
+    const [initialSession] = useState(() => resume ? loadHostSession() : null);
+    const hostSession = useRef<HostSession | null>(initialSession);
     const [sessionId, setSessionId] = useState<string | null>(null);
     const [error, setError] = useState(false);
     const [attempt, setAttempt] = useState(0);
@@ -41,7 +43,12 @@ export function HostPage() {
         setSessionId(null);
         setOpenChannel(null);
 
-        createHost()
+        if (resume && hostSession.current === null) {
+            setError(true);
+            return;
+        }
+
+        createHost(hostSession.current)
             .then(async connection => {
                 if (disposed) {
                     connection.peer.close();
@@ -49,6 +56,10 @@ export function HostPage() {
                 }
 
                 peer = connection.peer;
+                hostSession.current = {
+                    sessionId: connection.sessionId,
+                    hostToken: connection.hostToken,
+                };
                 setGame(loadHostGame(connection.sessionId) ?? createGame());
                 setSessionId(connection.sessionId);
 
@@ -98,7 +109,7 @@ export function HostPage() {
             disposed = true;
             peer?.close();
         };
-    }, [attempt]);
+    }, [attempt, resume]);
 
     useEffect(() => {
         if (sessionId === null) {
